@@ -85,31 +85,46 @@ def read_glb(path):
 
 
 def sparse_normals(path):
-    """Tidy the morph normals that Blender wrote.
+    """Tidy the morph data that Blender wrote.
 
-    Blender stores the normal change of every vertex for every target; only the ones that really change are kept.
-    The folded eyelid faces have no area while the eye is open, so they have no normal of their own there: they get
-    the normal of the first target that unfolds them, which keeps their shading sensible at partial weights.
+    Blender stores the normal change of every vertex for every target; only the ones that really change are kept
+    (the same for positions, where Blender left them dense).  The folded eyelid faces have no area while the eye
+    is open, so they have no normal of their own there: they get the normal of the first target that unfolds them,
+    which keeps their shading sensible at partial weights.
     """
     g, views = read_glb(path)
+    acc = g["accessors"]
     counts = []
+
+    def read(i, kind="<f4", width=3):
+        a = acc[i]
+        data = np.frombuffer(views[a["bufferView"]], kind).reshape(-1, width).copy() if "bufferView" in a else np.zeros((a["count"], width), kind)
+        if "sparse" in a:
+            sp = a["sparse"]
+            rows = np.frombuffer(views[sp["indices"]["bufferView"]], {5121: "u1", 5123: "<u2", 5125: "<u4"}[sp["indices"]["componentType"]])[:sp["count"]]
+            data[rows] = np.frombuffer(views[sp["values"]["bufferView"]], kind).reshape(-1, width)[:sp["count"]]
+        return data
+
+    def write_sparse(i, values, noise):
+        a = acc[i]
+        rows = np.flatnonzero(np.abs(values).max(1) > noise)
+        rows = rows if len(rows) else np.array([0])              # a sparse accessor needs at least one entry
+        for part in [a.pop("bufferView", None)] + [a["sparse"][k]["bufferView"] for k in ("indices", "values") if "sparse" in a]:
+            if part is not None:
+                views[part] = None
+        views.extend([rows.astype("<u4").tobytes(), values[rows].astype("<f4").tobytes()])
+        a["sparse"] = dict(count=len(rows), indices=dict(bufferView=len(views) - 2, componentType=5125), values=dict(bufferView=len(views) - 1))
+        return len(rows)
+
     for mesh in g["meshes"]:
         for prim in mesh["primitives"]:
             if "targets" not in prim:
                 continue
-            acc = g["accessors"]
-            get = lambda i, kind="<f4", width=3: np.frombuffer(views[acc[i]["bufferView"]], kind).reshape(-1, width).copy()
             index = acc[prim["indices"]]
-            tris = get(prim["indices"], {5123: "<u2", 5125: "<u4"}[index["componentType"]], 1).reshape(-1, 3)
-            pos, base = get(prim["attributes"]["POSITION"]), get(prim["attributes"]["NORMAL"])
-            moves = []
-            for target in prim["targets"]:
-                sp = acc[target["POSITION"]]["sparse"]
-                delta = np.zeros_like(pos)
-                delta[np.frombuffer(views[sp["indices"]["bufferView"]], {5123: "<u2", 5125: "<u4"}[sp["indices"]["componentType"]])[:sp["count"]]] = \
-                    np.frombuffer(views[sp["values"]["bufferView"]], "<f4").reshape(-1, 3)[:sp["count"]]
-                moves.append(delta)
-            normals = [base + get(target["NORMAL"]) for target in prim["targets"]]
+            tris = read(prim["indices"], {5121: "u1", 5123: "<u2", 5125: "<u4"}[index["componentType"]], 1).reshape(-1, 3)
+            pos, base = read(prim["attributes"]["POSITION"]), read(prim["attributes"]["NORMAL"])
+            moves = [read(target["POSITION"]) for target in prim["targets"]]
+            normals = [base + read(target["NORMAL"]) for target in prim["targets"]]
             area = lambda p: np.linalg.norm(np.cross(p[tris[:, 1]] - p[tris[:, 0]], p[tris[:, 2]] - p[tris[:, 0]]), axis=1)
             flat = area(pos) < 1e-10
             for k, delta in enumerate(moves):            # first target that gives the face an area
@@ -121,14 +136,9 @@ def sparse_normals(path):
                 still = np.unique(tris[(area(pos) < 1e-10) & (area(pos + delta) < 1e-10)])
                 normals[k][still] = base[still]
             views[acc[prim["attributes"]["NORMAL"]]["bufferView"]] = base.astype("<f4").tobytes()
-            for target, normal in zip(prim["targets"], normals):
-                a = acc[target["NORMAL"]]
-                values = (normal - base).astype("<f4")
-                rows = np.flatnonzero(np.abs(values).max(1) > 1e-4)      # the rest is rounding noise
-                views[a.pop("bufferView")] = None
-                views += [rows.astype("<u4").tobytes(), values[rows].tobytes()]
-                a["sparse"] = dict(count=len(rows), indices=dict(bufferView=len(views) - 2, componentType=5125), values=dict(bufferView=len(views) - 1))
-                counts.append(len(rows))
+            for target, move, normal in zip(prim["targets"], moves, normals):
+                write_sparse(target["POSITION"], move, 0)
+                counts.append(write_sparse(target["NORMAL"], normal - base, 1e-4))     # below that it is rounding noise
             counts.append(dict(folded_vertices=len(folded)))
     renumber, kept, chunks, at = {}, [], [], 0
     for i, v in enumerate(views):
@@ -475,12 +485,12 @@ def verify():
 
     def accessor(i):
         acc = g["accessors"][i]
-        kind = {5126: "<f4", 5123: "<u2", 5125: "<u4"}[acc["componentType"]]
+        kind = {5126: "<f4", 5121: "u1", 5123: "<u2", 5125: "<u4"}[acc["componentType"]]
         width = {"VEC3": 3, "VEC2": 2, "SCALAR": 1}[acc["type"]]
         data = np.zeros((acc["count"], width), kind) if "bufferView" not in acc else np.frombuffer(views[acc["bufferView"]], kind).reshape(-1, width).copy()
         if "sparse" in acc:
             sp = acc["sparse"]
-            rows = np.frombuffer(views[sp["indices"]["bufferView"]], {5123: "<u2", 5125: "<u4"}[sp["indices"]["componentType"]])[:sp["count"]]
+            rows = np.frombuffer(views[sp["indices"]["bufferView"]], {5121: "u1", 5123: "<u2", 5125: "<u4"}[sp["indices"]["componentType"]])[:sp["count"]]
             data[rows] = np.frombuffer(views[sp["values"]["bufferView"]], kind).reshape(-1, width)[:sp["count"]]
         return data
 
