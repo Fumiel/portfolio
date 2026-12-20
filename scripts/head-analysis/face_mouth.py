@@ -123,6 +123,9 @@ INNER_RISE = 0.012       # the inner edge of a lip stands this far above (upper)
 CENTRE = np.array([0.03, -0.40, -0.52])     # middle of the back of the mouth cavity
 JAW_PIVOT = np.array([0.0, 0.25, -0.55])    # the jaw turns about a left-right axis through this point: behind the mouth at its height, so the chin goes down more than back
 JAW_ANGLE = 15.5         # degrees at jawOpen = 1
+JAW_SLIDE = np.zeros(3)  # and the jaw moves this far as a whole at jawOpen = 1 (jaw_motion.py tries a jaw that slides forward as it turns)
+JAW_BODY = (0.13, -0.30) # the skin this far below the mouth, and in front of this depth, is the jaw itself and turns as one piece
+JAW_EASE_FOLDS = False   # jawOpen: also ease the faces on both sides of an edge that folds over (jaw_motion.py turns this on)
 JAW_NARROW = 0.018       # and each corner of the mouth moves this far towards the middle
 CORNER_SHARE = 0.35      # the corners of the mouth follow the jaw by this share
 OPEN_TAPER = 0.14        # the slit reaches its full opening this far from a corner, along the crease
@@ -223,7 +226,7 @@ def turn_jaw(points, share):
     """Points turned about the jaw axis by `share` of the full angle each."""
     a = np.radians(JAW_ANGLE) * share
     y, z = points[:, 1] - JAW_PIVOT[1], points[:, 2] - JAW_PIVOT[2]
-    return np.stack([points[:, 0], JAW_PIVOT[1] + y * np.cos(a) - z * np.sin(a), JAW_PIVOT[2] + y * np.sin(a) + z * np.cos(a)], 1)
+    return np.stack([points[:, 0], JAW_PIVOT[1] + y * np.cos(a) - z * np.sin(a), JAW_PIVOT[2] + y * np.sin(a) + z * np.cos(a)], 1) + np.asarray(share)[:, None] * JAW_SLIDE
 
 
 def build(teeth=True):
@@ -396,12 +399,27 @@ def build(teeth=True):
         bad[old_faces:] = False                       # the skin; the inside of the mouth is checked by eye and in verify
         return bad
 
+    solid = np.flatnonzero(area[:old_faces] > TINY)
+    shared = {}
+    for f in solid:
+        for k in range(3):
+            shared.setdefault(tuple(sorted((int(faces[f][k]), int(faces[f][(k + 1) % 3])))), []).append(f)
+    pairs = np.array([fs for fs in shared.values() if len(fs) == 2])
+    facing = lambda p: (fb.unit_rows(np.cross(p[faces[pairs[:, 0], 1]] - p[faces[pairs[:, 0], 0]], p[faces[pairs[:, 0], 2]] - p[faces[pairs[:, 0], 0]]))
+                        * fb.unit_rows(np.cross(p[faces[pairs[:, 1], 1]] - p[faces[pairs[:, 1], 0]], p[faces[pairs[:, 1], 2]] - p[faces[pairs[:, 1], 0]]))).sum(1)
+
+    def folding(delta):
+        """Faces on both sides of an edge that folds over, which it did not at rest."""
+        bad = np.zeros(len(faces), bool)
+        bad[pairs[(facing(co + delta) < FOLD) & (facing(co) >= FOLD)].ravel()] = True
+        return bad
+
     still = hair | (co[:, 2] > EYE_LINE)
     on_chain = np.isin(np.arange(count), np.concatenate([up_i, low_i]))
     zone = lambda sign: np.flatnonzero(skin & ~still & ~on_chain & (np.linalg.norm(co - (P[n] if sign > 0 else P[0]), axis=1) < CORNER_ZONE))
     # jaw: 1 on the chin and the lower lip, 0 on the upper face, in between by the skin itself
     fixed = {int(v): 0. for v in np.flatnonzero(skin & (still | (co[:, 2] > -.38) | (co[:, 1] > 0)))}
-    fixed.update({int(v): 1. for v in np.flatnonzero(skin & ~still & (co[:, 2] < P[:, 2].min() - .13) & (co[:, 1] < -.30))})
+    fixed.update({int(v): 1. for v in np.flatnonzero(skin & ~still & (co[:, 2] < P[:, 2].min() - JAW_BODY[0]) & (co[:, 1] < JAW_BODY[1]))})
     fixed.update({int(v): CORNER_SHARE for sign in (1, -1) for v in zone(sign)})
     fixed.update({int(v): float(w) for v, w in zip(up_i, jaw_upper)})
     fixed.update({int(v): float(w) for v, w in zip(low_i, jaw_lower)})
@@ -461,8 +479,9 @@ def build(teeth=True):
                 delta[apex] = delta[a] * (1 - share) + delta[b] * share
         rounds = 0
         first = int(turning(delta).sum())
+        wrong = (lambda d: turning(d) | folding(d)) if name == "jawOpen" and JAW_EASE_FOLDS else turning
         for _ in range(40):                           # a face that would turn over: its corners move as their neighbours do
-            bad = turning(delta)
+            bad = wrong(delta)
             if not bad.any():
                 break
             corners = np.unique(faces[bad])
@@ -480,7 +499,7 @@ def build(teeth=True):
                 delta[v] = np.array([-(co[v][0] - middle_x) * PUCKER_IN, 0, 0])
             else:
                 delta[v] = lips * share
-        eased[name] = dict(skin_faces_turning_before_easing=first, easing_rounds=rounds, skin_faces_still_turning=int(turning(delta).sum()), moved_vertices=int((np.abs(delta).max(1) > 1e-7).sum()),
+        eased[name] = dict(skin_faces_turning_before_easing=first, easing_rounds=rounds, skin_faces_still_turning=int(turning(delta).sum()), skin_faces_at_folded_edges=int(folding(delta).sum()), moved_vertices=int((np.abs(delta).max(1) > 1e-7).sum()),
                            largest_move=round(float(np.linalg.norm(delta, axis=1).max()), 4))
     report["keys"] = eased
     for name in KEYS:
@@ -490,7 +509,7 @@ def build(teeth=True):
             block.data[v].co = co[v] + targets[name][v]
         block.value = 0
     opening = np.linalg.norm((co + targets["jawOpen"])[up_i] - (co + targets["jawOpen"])[low_i], axis=1)
-    report["jaw"] = dict(pivot=JAW_PIVOT.tolist(), angle_deg=JAW_ANGLE, opening_at_1=round(float(opening.max()), 4), mouth_width=round(float(np.linalg.norm(P[n] - P[0])), 4),
+    report["jaw"] = dict(pivot=JAW_PIVOT.tolist(), angle_deg=JAW_ANGLE, slide=JAW_SLIDE.tolist(), body=list(JAW_BODY), opening_at_1=round(float(opening.max()), 4), mouth_width=round(float(np.linalg.norm(P[n] - P[0])), 4),
                          chin_drop=round(float(-targets["jawOpen"][:, 2].min()), 4))
     report["added"] = dict(vertices=count - old_vertices, triangles=len(faces) - old_faces, by_part={k: len(v) for k, v in parts.items()})
     report["triangles"], report["vertices"] = len(faces), count

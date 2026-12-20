@@ -1,6 +1,6 @@
 # Issue #1　口・顎・頬の可動化（2026-12-21）
 
-[眉の可動域](head-brows-range.md)と [Avatar Studio](avatar-studio.md) の続き。採用済みの `B_brows_wide` を元に、口を開閉でき、笑顔・不満などを独立に制御できる `B_mouth` を別ファイルで作った。
+[眉の可動域](head-brows-range.md)と [Avatar Studio](avatar-studio.md) の続き。顎の動きはその後 [下顎の開閉動作の改善](head-jaw.md) で見直した。採用済みの `B_brows_wide` を元に、口を開閉でき、笑顔・不満などを独立に制御できる `B_mouth` を別ファイルで作った。
 `B_brows_wide.blend` / `.glb` は読み取りのみで、作業後のSHA-256は不変。モデル・画像・動画は非公開のままリポジトリ外にある。**採用は本人の確認待ち。**
 
 ## 1. 結論
