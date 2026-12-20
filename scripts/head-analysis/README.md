@@ -31,6 +31,7 @@ meshy-dcc --non-interactive --output json list   # instance_short を確認
 | `crop_image.py` | Blender | 画像の一部を拡大し、暗部/白部の列プロファイルを出力（参照画像の黒目位置の計測用） |
 | `run_in_blender.ps1` | PowerShell | 上記 bpy スクリプトを Meshy DCC Core 経由で起動中の Blender 内で実行 |
 | `run_all.ps1` | PowerShell | 全工程を順に実行 |
+| `eye_rig.py` | Blender（バックグラウンド） | B案のコピーから左右独立の眼球付きモデルを作り、検証・比較画像・動画を出力。原本とB案は読み取りのみ。手順は `docs/head-eyes.md` |
 
 bpy スクリプトは設定をグローバル変数 `CFG`（dict）で受け取り、結果を `RESULT` に残す。
 ヘッドレスで動かす場合は `blender -b --python <script> -- '<CFG の JSON>'` でも設定を渡せる
