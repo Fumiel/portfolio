@@ -315,8 +315,8 @@ def area(p):
     return 0.5 * float((p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1]).sum())
 
 
-def eyeball(name, center, radius, textured=False):
-    """Ball whose origin is its centre and whose iris looks along local -Y."""
+def eyeball(name, center, radius, textured=False, turn=0):
+    """Ball whose origin is its centre.  Its iris looks along local -Y, turned by `turn` degrees towards +X."""
     alpha = math.asin(IRIS_RADIUS / radius)
     angles = [alpha] + [math.radians(a) for a in RINGS]
     verts = [(0, -radius, 0)]
@@ -331,6 +331,8 @@ def eyeball(name, center, radius, textured=False):
             n = (j + 1) % SEGMENTS
             faces += [(a + j, a + n, b + n), (a + j, b + n, b + j)]
     vv = np.array(verts)
+    c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+    verts = (vv @ np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]])).tolist()      # the sphere stays put, only the iris moves
     faces = [f if np.cross(vv[f[1]] - vv[f[0]], vv[f[2]] - vv[f[0]]) @ vv[list(f)].mean(0) > 0 else f[::-1] for f in faces]
     me = bpy.data.meshes.new(name)
     me.from_pydata(verts, [], faces)

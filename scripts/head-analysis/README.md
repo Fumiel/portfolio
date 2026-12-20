@@ -32,6 +32,7 @@ meshy-dcc --non-interactive --output json list   # instance_short を確認
 | `run_in_blender.ps1` | PowerShell | 上記 bpy スクリプトを Meshy DCC Core 経由で起動中の Blender 内で実行 |
 | `run_all.ps1` | PowerShell | 全工程を順に実行 |
 | `eye_rig.py` | Blender（バックグラウンド） | B案のコピーから左右独立の眼球付きモデルを作り、検証・比較画像・動画を出力。原本とB案は読み取りのみ。手順は `docs/head-eyes.md` |
+| `eye_calibrate.py` | Blender（バックグラウンド） | `eye_rig.py` の出力を読み、基準視線の補正候補の比較と補正版モデルの作成・検証・動画出力を行う。手順は `docs/head-eyes-calibration.md` |
 
 bpy スクリプトは設定をグローバル変数 `CFG`（dict）で受け取り、結果を `RESULT` に残す。
 ヘッドレスで動かす場合は `blender -b --python <script> -- '<CFG の JSON>'` でも設定を渡せる
