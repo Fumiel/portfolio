@@ -1,0 +1,28 @@
+import { constrain, type Side } from "./control";
+export const defaults = {
+  yaw: 0,
+  pitch: 0,
+  LeftX: 0,
+  LeftY: 0,
+  RightX: 0,
+  RightY: 0,
+  headFollow: false,
+  eyeFollow: true,
+  camera: false,
+  lidFollow: true,
+  gain: 1,
+  auto: true,
+  duration: 260,
+  trigger: { id: 0, side: "Both" as Side | "Both" },
+  morphs: constrain({}),
+  skin: 0.6,
+  hair: 0.4,
+  eye: 0.25,
+  intensity: 2.1,
+  direction: -35,
+  env: 0.55,
+  exposure: 1,
+  bg: "#191c23",
+  zoom: 1,
+};
+export type Settings = typeof defaults;
