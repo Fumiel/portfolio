@@ -4,3 +4,14 @@ assets/raw/
 assets/analysis/
 *.blend1
 __pycache__/
+
+.local/
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.glb
+*.blend*
+*.webm
+*.mp4
+.env*
