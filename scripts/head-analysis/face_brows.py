@@ -557,7 +557,10 @@ def verify():
         return co + sum((shape[name] - co) * v for name, v in values.items())
 
     lid_states = [{}, both(blink=1), both(blink=.5), both(lidUp=1), both(lidDown=1)]
-    brow_states = [b for _, b in EXPRESSIONS] + [{name: 1} for name in BROW_KEYS] + [both(browRaise=1, browInnerUp=1), both(browLower=1, browInnerUp=1), both(browRaise=1, browOuterUp=1)]
+    extremes = [("raise + inner up", both(browRaise=1, browInnerUp=1)), ("lower + inner up", both(browLower=1, browInnerUp=1)), ("raise + outer up", both(browRaise=1, browOuterUp=1))]
+    named = EXPRESSIONS + [(name, {name: 1}) for name in BROW_KEYS] + extremes
+    brow_states = [b for _, b in named]
+    turned_by_state = {}
     normal = lambda p: np.cross(p[faces[:, 1]] - p[faces[:, 0]], p[faces[:, 2]] - p[faces[:, 0]])
     rest = normal(co)
     solid = area > 1e-10
@@ -568,12 +571,13 @@ def verify():
     turned, worst_turn, low = 0, 1.0, {key: 1.0 for key in SIDES}
     turned_faces = {}
     squeeze = 1.0
-    for brows in brow_states:
+    for (state, _), brows in zip(named, brow_states):
         only = posed(brows)
         ratio = np.linalg.norm(normal(only), axis=1)[solid] / np.linalg.norm(rest, axis=1)[solid]
         squeeze = min(squeeze, float(ratio.min()))
         cosine = (unit_rows(normal(only)[solid]) * unit_rows(rest[solid])).sum(1)
         turned += int((cosine < 0).sum())
+        turned_by_state[state] = int((cosine < 0).sum())
         for f in np.flatnonzero(solid)[cosine < 0]:
             turned_faces[int(f)] = dict(centre=[round(float(v), 3) for v in co[faces[f]].mean(0)], area=float(area[f]), material=int(material[f]))
         worst_turn = min(worst_turn, float(cosine.min()))
@@ -582,7 +586,7 @@ def verify():
             for key in SIDES:
                 pts = blink.sampled(p[faces[near_eye[key]]])
                 low[key] = min(low[key], float((np.linalg.norm(pts - centres[key], axis=1) - radius[key]).min()))
-    report["combinations"] = dict(brow_states=len(brow_states), lid_states=len(lid_states), faces_turned_over_by_brows=turned,
+    report["combinations"] = dict(brow_states=len(brow_states), lid_states=len(lid_states), faces_turned_over_by_brows=turned, turned_by_state=turned_by_state,
                                   turned_faces=list(turned_faces.values())[:30], smallest_cosine_to_rest_normal=round(worst_turn, 3), smallest_face_area_ratio=round(squeeze, 3),
                                   clearance_over_ball={k: round(v, 5) for k, v in low.items()})
     # the GLB as a viewer reads it

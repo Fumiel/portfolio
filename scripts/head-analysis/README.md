@@ -36,6 +36,7 @@ meshy-dcc --non-interactive --output json list   # instance_short を確認
 | `eye_blink.py` | Blender（バックグラウンド） | `eye_calibrate.py` の出力を読み、まばたきとまぶた追従のシェイプキーを加えたモデルの作成・検証・一覧画像・動画出力を行う。手順は `docs/head-blink.md` |
 | `material_gloss.py` | Blender（バックグラウンド） | GLBを読み取り専用で並べ、マテリアルの粗さだけを変えた比較画像と回転動画を出力。手順は `docs/head-material-gloss.md` |
 | `face_brows.py` | Blender（バックグラウンド） | `eye_blink.py` の出力を読み、髪・肌・眼球のマテリアル分割と粗さの反映、眉のシェイプキーの追加、検証・一覧画像・動画出力を行う。手順は `docs/head-brows.md` |
+| `brow_range.py` | Blender（バックグラウンド） | `face_brows.py` の手順で眉の可動域を広げたモデルを作り、現在のモデルとの比較画像・比較動画を出力。手順は `docs/head-brows-range.md` |
 
 bpy スクリプトは設定をグローバル変数 `CFG`（dict）で受け取り、結果を `RESULT` に残す。
 ヘッドレスで動かす場合は `blender -b --python <script> -- '<CFG の JSON>'` でも設定を渡せる
