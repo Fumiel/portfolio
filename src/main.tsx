@@ -15,7 +15,7 @@ import {
 import { loadModel, type Model } from "./avatar/model";
 import { Panel } from "./Panel";
 import { Preview, type Metrics } from "./Preview";
-import { front, initial, pointer, set, useStudio } from "./store";
+import { front, reset, pointer, set, useStudio } from "./store";
 import { Button } from "./ui/button";
 import "./style.css";
 
@@ -39,7 +39,7 @@ function App() {
         );
       show(next);
       report(undefined);
-      set(initial);
+      reset(next.available);
     } catch (e) {
       message(e instanceof Error ? e.message : "読み込み失敗");
     } finally {
@@ -72,8 +72,7 @@ function App() {
           className="ml-auto"
           title="リセット"
           onClick={() => {
-            set(initial);
-            pointer.x = pointer.y = 0;
+            reset();
           }}
         >
           <RotateCcw />
@@ -176,6 +175,12 @@ function App() {
           ["Draw calls", metrics?.calls],
           ["GLB", stats && (stats.bytes / 1e6).toFixed(2) + " MB"],
           ["Load", stats && Math.round(stats.ms) + " ms"],
+          [
+            "First frame",
+            stats?.firstFrame
+              ? Math.round(stats.firstFrame) + " ms"
+              : undefined,
+          ],
         ].map(([k, v]) => (
           <div key={k}>
             {k}

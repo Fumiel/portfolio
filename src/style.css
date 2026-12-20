@@ -395,6 +395,9 @@ footer div:first-of-type code {
   }
 }
 @media (max-width: 760px) {
+  html {
+    scroll-padding-top: max(300px, 48svh);
+  }
   #root {
     height: auto;
   }

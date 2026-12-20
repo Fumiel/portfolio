@@ -8,7 +8,7 @@
   type MeshStandardMaterial,
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { names } from "./control";
+import { names, required } from "./control";
 
 function release(scene: Object3D) {
   const textures = new Set<Texture>(),
@@ -69,17 +69,17 @@ export async function loadModel(file: File) {
       materials.push(...[o.material].flat());
       if (o.morphTargetInfluences) parts.push(o);
     });
-    if (
-      !parts.length ||
-      names.some(
-        (n) => !parts.some((p) => p.morphTargetDictionary?.[n] !== undefined),
-      )
-    )
+    const available = names.filter((n) =>
+      parts.some((p) => p.morphTargetDictionary?.[n] !== undefined),
+    );
+    if (required.some((n) => !available.includes(n)))
       throw Error("必要な14モーフがありません");
     const box = new Box3().setFromObject(root, true);
     const size = box.getSize(new Vector3());
     const center = box.getCenter(new Vector3());
     const stats = {
+      start,
+      firstFrame: 0,
       vertices,
       triangles,
       bytes: file.size,
@@ -96,6 +96,7 @@ export async function loadModel(file: File) {
       root,
       eyes: { Left, Right },
       parts,
+      available,
       materials,
       stats,
       center,

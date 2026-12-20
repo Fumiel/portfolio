@@ -10,14 +10,26 @@ export const keys = [
   "browOuterUp",
 ] as const;
 export type Morphs = Record<string, number>;
-export const names = keys.flatMap((k) => sides.map((s) => k + s));
+export const required = keys.flatMap((k) => sides.map((s) => k + s));
+export const mouth = [
+  "jawOpen",
+  "smileLeft",
+  "smileRight",
+  "mouthFrownLeft",
+  "mouthFrownRight",
+  "mouthWide",
+  "mouthPucker",
+] as const;
+export const names = [...required, ...mouth];
 export function clamp(x: number, lo = 0, hi = 1) {
   return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : 0;
 }
-export function constrain(input: Morphs) {
+export function constrain(input: Morphs, available: readonly string[] = names) {
+  const read = (name: string) =>
+    available.includes(name) ? clamp(input[name]) : 0;
   const out: Morphs = {};
   for (const s of sides) {
-    const get = (key: string) => clamp(input[key + s]);
+    const get = (key: string) => read(key + s);
     const raise = get("browRaise"),
       inner = get("browInnerUp"),
       outer = get("browOuterUp");
@@ -32,7 +44,15 @@ export function constrain(input: Morphs) {
     const lid = get("lidUp") - get("lidDown");
     out["lidUp" + s] = Math.max(0, lid);
     out["lidDown" + s] = Math.max(0, -lid);
+    const corner = get("smile") - get("mouthFrown");
+    out["smile" + s] = Math.max(0, corner);
+    out["mouthFrown" + s] = Math.max(0, -corner);
   }
+  const smile = Math.max(out.smileLeft, out.smileRight);
+  const width = read("mouthWide") - read("mouthPucker");
+  out.jawOpen = read("jawOpen");
+  out.mouthWide = Math.min(Math.max(0, width), 1 - 0.8 * smile);
+  out.mouthPucker = Math.min(Math.max(0, -width), 1 - smile);
   return out;
 }
 export function lids(values: Morphs, s: Side, pitch: number, pulse: number) {
@@ -65,6 +85,6 @@ export function sync(parts: Part[], values: Morphs) {
   } of parts) {
     if (dict && weights)
       for (const name of names)
-        if (dict[name] !== undefined) weights[dict[name]] = values[name];
+        if (dict[name] !== undefined) weights[dict[name]] = clamp(values[name]);
   }
 }

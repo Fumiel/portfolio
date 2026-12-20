@@ -47,7 +47,7 @@ export function Avatar({
       ),
       damp(
         head.y,
-        rad * clamp(p.yaw + (p.headFollow ? pointer.x * 38 : 0), -65, 65),
+        rad * clamp(p.yaw + (p.headFollow ? pointer.x * 38 : 0), -180, 180),
       ),
       0,
       "YXZ",
@@ -66,9 +66,10 @@ export function Avatar({
       if (p.auto) m.Left = m.Right = m.time;
       m.next = m.time + 2.7 + Math.random() * 2;
     }
+    const targetWeights = constrain(p.morphs, model.available);
     for (const key of names)
-      m.weights[key] = damp(m.weights[key], p.morphs[key] ?? 0);
-    const weights = constrain(m.weights);
+      m.weights[key] = damp(m.weights[key], targetWeights[key]);
+    const weights = constrain(m.weights, model.available);
     for (const side of sides) {
       const eye = model.eyes[side];
       let x = 0,

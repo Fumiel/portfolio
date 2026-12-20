@@ -34,16 +34,34 @@ function Meter({ report }: Pick<Props, "report">) {
 function Scene({ model, report }: Props) {
   // Release only after the Fiber renderer has detached the old primitive.
   useEffect(() => () => model.dispose(), [model]);
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  useLayoutEffect(() => {
+    const previous = scene.onAfterRender;
+    scene.onAfterRender = function (...args) {
+      previous.apply(this, args);
+      if (!model.stats.firstFrame)
+        model.stats.firstFrame = performance.now() - model.stats.start;
+    };
+    if (import.meta.env.DEV && location.search === "?inspect")
+      window.dispatchEvent(
+        new CustomEvent("studio:renderer", { detail: gl.info }),
+      );
+    return () => {
+      scene.onAfterRender = previous;
+    };
+  }, [scene, gl, model]);
   const p = useStudio(),
     camera = useThree((s) => s.camera),
     size = useThree((s) => s.size);
   useLayoutEffect(() => {
     const { center: c, size: b } = model;
+    const hasJaw = model.available.includes("jawOpen");
     const extent = Math.max(b.y, (b.x * size.height) / size.width);
     camera.position.set(
       c.x,
-      c.y,
-      c.z + (extent * (2.4 + 245 / size.height)) / p.zoom,
+      c.y - (hasJaw ? b.y * 0.045 : 0),
+      c.z + (extent * (2.4 + (hasJaw ? 300 : 245) / size.height)) / p.zoom,
     );
   }, [camera, size, model, p.zoom]);
   return (

@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import type { Model } from "../src/avatar/model";
-import { names } from "../src/avatar/control";
+import { names, required } from "../src/avatar/control";
 
 declare global {
   interface Window {
@@ -16,7 +16,7 @@ async function setup(page: Page) {
   );
   await page.goto("/?inspect");
 }
-function mock() {
+function mock(keys = names) {
   const j = {
     asset: { version: "2.0" },
     scenes: [{ nodes: [0] }],
@@ -28,11 +28,11 @@ function mock() {
     ],
     meshes: [
       {
-        extras: { targetNames: names },
+        extras: { targetNames: keys },
         primitives: [
           {
             attributes: { POSITION: 0 },
-            targets: names.map(() => ({ POSITION: 0 })),
+            targets: keys.map(() => ({ POSITION: 0 })),
           },
         ],
       },
@@ -62,7 +62,18 @@ test("file handling, pose and reset without private assets", async ({
   const file = page.locator("input[type=file]");
   await file.setInputFiles({ ...mock(), buffer: Buffer.alloc(24) });
   await expect(page.getByRole("alert")).toBeVisible();
-  await file.setInputFiles(mock());
+  await file.setInputFiles(mock(required.slice(1)));
+  await expect(page.getByRole("alert")).toContainText("14モーフ");
+  await file.setInputFiles(mock(required));
+  await expect(page.getByText("非対応 · 14モーフ版")).toBeVisible();
+  await file.setInputFiles(mock([...required, "jawOpen"]));
+  await page.locator("summary").nth(2).click();
+  await expect(page.getByText("口の開閉")).toBeVisible();
+  await expect(page.getByText("すぼめる")).toHaveCount(0);
+  await file.setInputFiles(mock([...names].reverse()));
+  await expect(page.getByText("すぼめる")).toBeVisible();
+  await page.getByText("大笑い", { exact: true }).click();
+  await expect.poll(() => weight(page, "jawOpen")).toBeGreaterThan(0.4);
   await expect(page.locator("canvas")).toBeVisible();
   await page.getByText("疑問", { exact: true }).click();
   await expect.poll(() => weight(page, "browRaiseLeft")).toBeGreaterThan(0.9);
@@ -86,7 +97,10 @@ function weight(page: Page, key: string) {
 }
 const file = process.env.AVATAR_GLB;
 test.use({
-  video: file ? { mode: "on", size: { width: 1360, height: 850 } } : "off",
+  video:
+    file && process.env.AVATAR_VIDEO === "1"
+      ? { mode: "on", size: { width: 1360, height: 850 } }
+      : "off",
 });
 test.describe("private", () => {
   test.skip(!file, "AVATAR_GLB is optional");
@@ -124,7 +138,7 @@ test.describe("private", () => {
     };
     const snap = async (name: string, delay = 600) => {
       await page.waitForTimeout(delay);
-      await page.screenshot({ path: ".local/review/" + name + ".png" });
+      await page.screenshot({ path: ".local/legacy-review/" + name + ".png" });
     };
     await load();
     await expect(page.getByText("5,684")).toBeVisible();
@@ -221,7 +235,7 @@ test.describe("private", () => {
     console.log(count);
     expect(count.opened).toBeGreaterThan(0);
     await click("通常");
-    await page.locator("summary").last().click();
+    await page.locator("summary").nth(1).click();
     await slide("眉全体 ↑ L", 0.8);
     await expect
       .poll(() => weight(page, "browRaiseLeft"))

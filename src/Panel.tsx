@@ -9,10 +9,10 @@ import {
   ChevronsUp,
   ChevronDown,
 } from "lucide-react";
-import { constrain, keys, sides, type Side } from "./avatar/control";
+import { mouth, keys, sides, type Side } from "./avatar/control";
 import { presets, type Expression } from "./avatar/presets";
 import type { Settings } from "./avatar/settings";
-import { select, set, useStudio } from "./store";
+import { playYawn, select, set, useStudio } from "./store";
 import { Button } from "./ui/button";
 type OfType<T> = {
   [K in keyof Settings]: Settings[K] extends T ? K : never;
@@ -141,13 +141,82 @@ function MorphList({ brows }: { brows: boolean }) {
                 next["browRaise" + s] = next["browInnerUp" + s] = 0;
               if (k === "browRaise" || k === "browInnerUp")
                 next["browLower" + s] = 0;
-              set({ preset: null, morphs: constrain(next) });
+              set({ preset: null, morphs: next });
             }}
           />
         );
       })}
     </div>
   ));
+}
+const mouthLabels = [
+  "口の開閉",
+  "口角 ↑ L",
+  "口角 ↑ R",
+  "口角 ↓ L",
+  "口角 ↓ R",
+  "横に広げる",
+  "すぼめる",
+];
+function Mouth() {
+  const { available, morphs, link } = useStudio();
+  const count = mouth.filter((k) => available.includes(k)).length;
+  if (!count)
+    return (
+      <div className="flex justify-between py-3 text-sm text-gray-400">
+        口・顎{" "}
+        <small>
+          {available.length ? "非対応 · 14モーフ版" : "モデル未選択"}
+        </small>
+      </div>
+    );
+  return (
+    <details>
+      <summary>
+        口・顎<span>{count}</span>
+        <ChevronDown />
+      </summary>
+      {count === 7 && (
+        <button
+          className="toggle"
+          role="switch"
+          aria-checked={link}
+          onClick={() => set({ link: !link })}
+        >
+          左右の口角を連動
+          <i />
+        </button>
+      )}
+      {mouth.map(
+        (name, i) =>
+          available.includes(name) && (
+            <Range
+              key={name}
+              label={mouthLabels[i]}
+              value={morphs[name]}
+              change={(v) => {
+                const next = { ...morphs };
+                const change = (index: number) => {
+                  next[mouth[index]] = v;
+                  const opposite = [-1, 3, 4, 1, 2, 6, 5][index];
+                  if (opposite >= 0) next[mouth[opposite]] = 0;
+                };
+                change(i);
+                if (link && count === 7 && i >= 1 && i <= 4)
+                  change(i % 2 ? i + 1 : i - 1);
+                set({ preset: null, morphs: next });
+              }}
+            />
+          ),
+      )}
+      <small>笑顔に応じて横幅・すぼめを制限します。</small>
+      {morphs.jawOpen >= 0.8 && (
+        <p className="text-xs text-amber-300 py-2">
+          可動域の検証中 · 口元の折れに注意
+        </p>
+      )}
+    </details>
+  );
 }
 const faces = [
   "M7 16h10",
@@ -157,6 +226,10 @@ const faces = [
   "M13 7q3-3 5 0M7 17l9-1",
   "M6 9h4m4 0h4M9 16h6",
   "M6 12q2 2 4 0m4 0q2 2 4 0M10 17h4",
+  "M7 15q5 6 10 0",
+  "M6 10q2-3 4 0m4 0q2-3 4 0M7 14h10q-5 10-10 0Z",
+  "M13 7l5 1M8 17q7 1 9-3",
+  "M6 11h4m4 0h4M10 16a2 3 0 1 0 4 0a2 3 0 1 0-4 0",
 ];
 function Expressions() {
   const p = useStudio();
@@ -185,13 +258,18 @@ function Expressions() {
                 strokeLinecap="round"
               >
                 <circle cx="12" cy="12" r="10" />
-                {i !== 6 && <path d="M8 11v1m8-1v1" />}
+                {![6, 8, 10].includes(i) && <path d="M8 11v1m8-1v1" />}
                 <path d={faces[i]} />
               </svg>
               {name}
             </button>
           ))}
         </div>
+        {p.preset === "あくび" && (
+          <Button className="mt-3 w-full" onClick={playYawn}>
+            あくびを再生
+          </Button>
+        )}
         {p.preset === "驚き" && (
           <Toggle id="wide" label="目を見開く（lidUp 0.45）" />
         )}
@@ -237,6 +315,7 @@ function Expressions() {
             <MorphList brows={!!i} />
           </details>
         ))}
+        <Mouth />
       </section>
     </>
   );
@@ -247,7 +326,7 @@ function Motion() {
       <section>
         <h3>頭部の回転</h3>
         <Toggle id="headFollow" label="頭部のカーソル追従" />
-        <Slider id="yaw" label="左右" min={-65} max={65} step={1} unit="°" />
+        <Slider id="yaw" label="左右" min={-180} max={180} step={1} unit="°" />
         <Slider id="pitch" label="上下" min={-35} max={35} step={1} unit="°" />
       </section>
       <section>
