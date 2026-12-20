@@ -4,7 +4,7 @@
 - 環境: Windows 11、Blender 4.5.17 LTS、Meshy DCC Core 0.4.1（Blender アダプタ 0.1.5）
 - 調査は**読み取りのみ**。元の GLB、造形、テクスチャには手を加えていない。`.blend` も保存していない。
 - 再実行: `scripts/head-analysis/run_all.ps1`（手順は `scripts/head-analysis/README.md`）
-- 画像・JSON の出力先（リポジトリ外・非公開）: `C:\Users\dacha\portfolio-assets\analysis\head-meshy75-multiview-v01\`
+- 画像・JSON の出力先（リポジトリ外・非公開）: `%USERPROFILE%\portfolio-assets\analysis\head-meshy75-multiview-v01\`
 
 以下、**【事実】** はファイルやメッシュを実測・目視確認した内容、**【推測】** は実測から導いたが未検証の解釈。
 
@@ -198,7 +198,7 @@
 
 ## 10. 画像の保存場所（非公開・リポジトリ外）
 
-`C:\Users\dacha\portfolio-assets\analysis\head-meshy75-multiview-v01\renders\`
+`%USERPROFILE%\portfolio-assets\analysis\head-meshy75-multiview-v01\renders\`
 
 | ファイル | 内容 |
 | --- | --- |
