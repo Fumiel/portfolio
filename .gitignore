@@ -1,0 +1,6 @@
+# Raw generated models (large, redistribution not yet approved) - keep out of the public repo
+assets/raw/
+# Analysis outputs (renders, extracted textures, intermediate .blend files)
+assets/analysis/
+*.blend1
+__pycache__/
