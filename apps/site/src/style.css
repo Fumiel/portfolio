@@ -1,10 +1,128 @@
+/* A plain, readable base. Typography and layout are decided in #10. */
 :root {
   font-family: "Segoe UI", "Yu Gothic UI", sans-serif;
-  line-height: 1.7;
+  line-height: 1.8;
+  color: #202020;
+  background: #f7f7f2;
+  scroll-padding-top: 5rem;
 }
 body {
   margin: 0;
+  overflow-wrap: anywhere;
+}
+header {
+  position: sticky;
+  top: 0;
+  background-color: #f7f7f2;
+  border-bottom: 1px solid #ccc;
+}
+nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 5vw;
+}
+nav a {
+  padding: 0.75rem 0;
 }
 main {
-  padding: 12vh 8vw;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1rem 5vw 6rem;
+}
+main:focus {
+  outline: none;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.4;
+}
+h2 {
+  margin-top: 2.5rem;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid #0b57d0;
+  outline-offset: 2px;
+}
+.skip {
+  position: absolute;
+  z-index: 1;
+  padding: 0.75rem 5vw;
+  background: #fff;
+}
+.skip:not(:focus) {
+  transform: translateY(-200%);
+}
+.notice {
+  padding: 0.5rem 1rem;
+  border: 1px dashed;
+}
+[data-state="sample"] {
+  text-decoration: underline dotted #777;
+  text-underline-offset: 0.3em;
+}
+a[data-state="sample"],
+a [data-state="sample"] {
+  text-decoration: none;
+}
+a[data-state="sample"],
+a:has([data-state="sample"]) {
+  text-decoration: underline dotted;
+}
+[data-state="private"],
+[data-state="missing"],
+[data-state="none"] {
+  color: #595959;
+}
+.intro {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.intro img {
+  flex: none;
+  width: clamp(4.5rem, 20vw, 7.5rem);
+  height: auto;
+  margin-top: 1.5rem;
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0 2rem;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+.links a {
+  display: inline-block;
+  padding: 0.5rem 0;
+}
+article {
+  padding: 0.5rem 0 1.5rem;
+  border-top: 1px solid #ccc;
+}
+dl > div {
+  display: flex;
+  gap: 1rem;
+}
+dt {
+  flex: 0 0 6rem;
+}
+dd {
+  margin: 0;
+}
+.stage {
+  padding: 0 0.4em;
+  border: 1px solid #777;
+  font-size: 0.85em;
 }

@@ -12,6 +12,7 @@
   "dependencies": {
     "@astrojs/react": "7.1.11",
     "@portfolio/avatar": "workspace:*",
+    "@portfolio/content": "workspace:*",
     "@react-three/fiber": "catalog:",
     "astro": "7.5.3",
     "react": "catalog:",

@@ -1,0 +1,48 @@
+---
+import {
+  stageLabels,
+  subjectLabels,
+  type PublicClaim,
+  type PublicEvidence,
+} from "@portfolio/content";
+import Value from "./Value.astro";
+
+interface Props {
+  claims: PublicClaim[];
+  subject: PublicClaim["subject"];
+  level: 3 | 4;
+  /** Shown when there are no claims. */
+  empty?: string;
+  /** The numbered sources of the page, to link claims to them. */
+  sources?: PublicEvidence[];
+}
+const { claims, subject, level, empty = "記載なし", sources } = Astro.props;
+const Heading = `h${level}` as "h3" | "h4";
+const refs = (claim: PublicClaim) =>
+  sources
+    ? claim.evidence.map((id) => ({
+        id,
+        number: sources.findIndex((s) => s.id === id) + 1,
+      }))
+    : [];
+---
+
+<div data-subject={subject}>
+  <Heading>{subjectLabels[subject].ja}</Heading>
+  {claims.length === 0 && <p>{empty}</p>}
+  {
+    claims.length > 0 && (
+      <ul>
+        {claims.map((claim) => (
+          <li>
+            <span class="stage">{stageLabels[claim.stage].ja}</span>{" "}
+            <Value field={claim.text} />
+            {refs(claim).map(({ id, number }) => (
+              <a href={`#source-${id}`}>出典{number}</a>
+            ))}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</div>
