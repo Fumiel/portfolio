@@ -1,0 +1,30 @@
+{
+  "name": "@portfolio/site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev --host 127.0.0.1 --port 4321",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro check && ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --host 127.0.0.1 --port 4322",
+    "typecheck": "ASTRO_TELEMETRY_DISABLED=1 astro check",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@astrojs/react": "7.1.11",
+    "@portfolio/avatar": "workspace:*",
+    "@react-three/fiber": "catalog:",
+    "astro": "7.5.3",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "three": "catalog:"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@types/three": "catalog:",
+    "typescript": "catalog:"
+  }
+}

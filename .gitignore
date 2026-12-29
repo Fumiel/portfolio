@@ -15,3 +15,4 @@ playwright-report/
 *.webm
 *.mp4
 .env*
+.astro/

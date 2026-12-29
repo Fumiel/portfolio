@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
-import type { Model } from "../src/avatar/model";
-import { names, required } from "../src/avatar/control";
+import type { Model } from "@portfolio/avatar/model";
+import { names, required } from "@portfolio/avatar/control";
+import { syntheticGlb } from "@portfolio/avatar/testing/synthetic-glb";
 
 declare global {
   interface Window {
@@ -16,44 +17,12 @@ async function setup(page: Page) {
   );
   await page.goto("/?inspect");
 }
-function mock(keys = names) {
-  const j = {
-    asset: { version: "2.0" },
-    scenes: [{ nodes: [0] }],
-    nodes: [
-      { name: "head_root", children: [1, 2, 3] },
-      { name: "eye_L" },
-      { name: "eye_R" },
-      { name: "head", mesh: 0 },
-    ],
-    meshes: [
-      {
-        extras: { targetNames: keys },
-        primitives: [
-          {
-            attributes: { POSITION: 0 },
-            targets: keys.map(() => ({ POSITION: 0 })),
-          },
-        ],
-      },
-    ],
-    accessors: [
-      {
-        componentType: 5126,
-        count: 3,
-        type: "VEC3",
-        min: [0, 0, 0],
-        max: [0, 0, 0],
-      },
-    ],
+function mock(keys: readonly string[] = names) {
+  return {
+    name: "mock.glb",
+    mimeType: "model/gltf-binary",
+    buffer: Buffer.from(syntheticGlb(keys)),
   };
-  const data = Buffer.from(JSON.stringify(j) + "   ");
-  const buffer = Buffer.alloc(20 + data.length - (data.length % 4));
-  [0x46546c67, 2, buffer.length, buffer.length - 20, 0x4e4f534a].forEach(
-    (n, i) => buffer.writeUInt32LE(n, i * 4),
-  );
-  data.copy(buffer, 20);
-  return { name: "mock.glb", mimeType: "model/gltf-binary", buffer };
 }
 test("file handling, pose and reset without private assets", async ({
   page,
@@ -105,7 +74,8 @@ test.use({
 test.describe("private", () => {
   test.skip(!file, "AVATAR_GLB is optional");
 
-  test("inspect and exercise model", async ({ page }) => {
+  // Independent starting point for each test, so they can run in parallel.
+  async function open(page: Page) {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => {
@@ -138,10 +108,25 @@ test.describe("private", () => {
     };
     const snap = async (name: string, delay = 600) => {
       await page.waitForTimeout(delay);
-      await page.screenshot({ path: ".local/legacy-review/" + name + ".png" });
+      await page.screenshot({
+        path: "../../.local/legacy-review/" + name + ".png",
+      });
     };
     await load();
     await expect(page.getByText("5,684")).toBeVisible();
+    const finish = async () => {
+      expect(errors).toEqual([]);
+      expect(
+        await page.evaluate(() =>
+          document.querySelector("canvas")!.getContext("webgl2")!.getError(),
+        ),
+      ).toBe(0);
+    };
+    return { load, click, slide, snap, finish };
+  }
+
+  test("inspect model, poses and blinking", async ({ page }) => {
+    const { click, slide, snap, finish } = await open(page);
     await click("自動まばたき");
     await snap("desktop", 2000);
     console.log(await page.locator("footer").innerText());
@@ -204,6 +189,12 @@ test.describe("private", () => {
       await snap(n, 0);
       await page.waitForTimeout(850);
     }
+    await finish();
+  });
+
+  test("closed eyes, brows and gaze", async ({ page }) => {
+    const { click, slide, snap, finish } = await open(page);
+    await click("自動まばたき");
     await page.locator("summary").first().click();
     await slide("閉眼 L", 1);
     await slide("閉眼 R", 1);
@@ -269,6 +260,12 @@ test.describe("private", () => {
     await slide("Right Y", 14);
     await snap("independent");
     expect(await weight(page, "lidUpRight")).toBeGreaterThan(0.5);
+    await finish();
+  });
+
+  test("lighting, small screen and reload", async ({ page }) => {
+    const { load, click, slide, snap, finish } = await open(page);
+    await click("自動まばたき");
     await click("照明");
     await slide("髪", 0.1);
     await slide("肌", 0.32);
@@ -312,11 +309,6 @@ test.describe("private", () => {
     await load();
     await expect(page.locator("body")).toHaveAttribute("data-released", "yes");
     await expect(page.getByText("5,684")).toBeVisible();
-    expect(errors).toEqual([]);
-    expect(
-      await page.evaluate(() =>
-        document.querySelector("canvas")!.getContext("webgl2")!.getError(),
-      ),
-    ).toBe(0);
+    await finish();
   });
 });

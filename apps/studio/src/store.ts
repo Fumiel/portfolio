@@ -1,7 +1,7 @@
-import { constrain } from "./avatar/control";
+import { constrain } from "@portfolio/avatar/control";
 import { create } from "zustand";
-import { defaults, type Settings } from "./avatar/settings";
-import { expression, type Expression } from "./avatar/presets";
+import { defaults, type Settings } from "@portfolio/avatar/settings";
+import { expression, type Expression } from "@portfolio/avatar/presets";
 type Studio = Settings & {
   preset: Expression | null;
   wide: boolean;

@@ -1,0 +1,36 @@
+{
+  "name": "@portfolio/avatar",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./Avatar": "./src/Avatar.tsx",
+    "./Lighting": "./src/Lighting.tsx",
+    "./control": "./src/control.ts",
+    "./model": "./src/model.ts",
+    "./presets": "./src/presets.ts",
+    "./settings": "./src/settings.ts",
+    "./testing/synthetic-glb": "./testing/synthetic-glb.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run src"
+  },
+  "dependencies": {
+    "@react-three/drei": "catalog:"
+  },
+  "peerDependencies": {
+    "@react-three/fiber": "catalog:",
+    "react": "catalog:",
+    "three": "catalog:"
+  },
+  "devDependencies": {
+    "@react-three/fiber": "catalog:",
+    "@types/react": "catalog:",
+    "@types/three": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "three": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "5.1.2"
+  }
+}
