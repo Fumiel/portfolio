@@ -2,6 +2,7 @@ import js from "@eslint/js";
 import ts from "typescript-eslint";
 import hooks from "eslint-plugin-react-hooks";
 export default [
+  { ignores: ["**/dist/", "**/.astro/"] },
   ...ts.configs.recommended,
   {
     files: ["**/*.ts", "**/*.tsx"],
@@ -13,5 +14,9 @@ export default [
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "warn",
     },
+  },
+  {
+    files: ["**/*.cjs"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
   },
 ];

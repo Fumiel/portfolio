@@ -9,9 +9,9 @@ import {
   ChevronsUp,
   ChevronDown,
 } from "lucide-react";
-import { mouth, keys, sides, type Side } from "./avatar/control";
-import { presets, type Expression } from "./avatar/presets";
-import type { Settings } from "./avatar/settings";
+import { mouth, keys, sides, type Side } from "@portfolio/avatar/control";
+import { presets, type Expression } from "@portfolio/avatar/presets";
+import type { Settings } from "@portfolio/avatar/settings";
 import { playYawn, select, set, useStudio } from "./store";
 import { Button } from "./ui/button";
 type OfType<T> = {

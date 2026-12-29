@@ -1,9 +1,9 @@
 ﻿import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { ACESFilmicToneMapping } from "three";
-import { Avatar } from "./avatar/Avatar";
-import { Lighting } from "./avatar/Lighting";
-import type { Model } from "./avatar/model";
+import { Avatar } from "@portfolio/avatar/Avatar";
+import { Lighting } from "@portfolio/avatar/Lighting";
+import type { Model } from "@portfolio/avatar/model";
 import { pointer, useStudio } from "./store";
 export type Metrics = {
   fps: number;

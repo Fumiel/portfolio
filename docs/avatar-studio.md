@@ -2,7 +2,7 @@
 
 [Windows の起動手順](../README.md) · [眉の可動域](head-brows-range.md) · [視線補正](head-eyes-calibration.md) · [まばたき](head-blink.md)
 
-**現行版は [B_mouth_jaw の仕様・検証結果](avatar-final.md) を参照してください。** 以下のモデル数値と性能は旧版 B_brows_wide の記録です。
+**現行版は [B_mouth_jaw の仕様・検証結果](avatar-final.md) を参照してください。** 以下のモデル数値と性能は旧版 B_brows_wide の記録です。Studio の画面は `apps/studio`、図の avatar/ は `packages/avatar/src` にあります（[構成と対応表](workspace.md)）。
 
 ## 構成と採用理由
 
@@ -48,7 +48,7 @@ Metallic は全て0。肌と髪は埋め込み JPEG 1枚（2048×2048）を共�
 
 ## 本番への移植
 
-src/avatar を移し、Canvas 内に Avatar と Lighting を置く。モデルと安定した getSettings 関数、正規化した pointer を渡す。既定値は settings.ts、表情は presets.ts の expression を使用。カメラ配置と破棄の責任は Preview の Scene を参照。モデル交換時は Avatar の key も更新する。検証パネル、計測、開発時の ?inspect、Zustand ストアは移植先で省略できる。配信用アセットの権利と公開範囲は別途確認する。
+サイトからは `@portfolio/avatar/Avatar`・`Lighting`・`model` などを読み込み、Canvas 内に Avatar と Lighting を置く。最小の利用例は `apps/site/dev/AvatarCheck.tsx`。モデルと安定した getSettings 関数、正規化した pointer を渡す。既定値は settings.ts、表情は presets.ts の expression を使用。カメラ配置と破棄の責任は Preview の Scene を参照。モデル交換時は Avatar の key も更新する。検証パネル、計測、開発時の ?inspect、Zustand ストアは `apps/studio` に残し、サイトには持ち込まない。配信用アセットの権利と公開範囲は別途確認する。
 
 現行版では指定の階層と14キーを必須とし、口・顎の7キーは名前で個別に検出する。
 

@@ -12,7 +12,7 @@ import {
   Axis3d,
   Focus,
 } from "lucide-react";
-import { loadModel, type Model } from "./avatar/model";
+import { loadModel, type Model } from "@portfolio/avatar/model";
 import { Panel } from "./Panel";
 import { Preview, type Metrics } from "./Preview";
 import { front, reset, pointer, set, useStudio } from "./store";

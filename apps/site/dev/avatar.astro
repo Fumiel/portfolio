@@ -1,0 +1,23 @@
+---
+import "../src/style.css";
+import { AvatarCheck } from "./AvatarCheck";
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>共通頭部制御の接続確認（開発専用）</title>
+  </head>
+  <body>
+    <main>
+      <h1>共通頭部制御の接続確認</h1>
+      <p>
+        開発サーバーでだけ開けるページです。形のない合成データを使うため、頭部は表示されません。
+      </p>
+      <AvatarCheck client:only="react" />
+    </main>
+  </body>
+</html>

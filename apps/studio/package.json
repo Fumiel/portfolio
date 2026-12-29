@@ -1,0 +1,37 @@
+{
+  "name": "@portfolio/studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "e2e": "playwright test",
+    "measure": "node scripts/measure-avatar.cjs"
+  },
+  "dependencies": {
+    "@portfolio/avatar": "workspace:*",
+    "@radix-ui/react-slot": "1.5.4",
+    "@react-three/fiber": "catalog:",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.94.0",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tailwind-merge": "3.7.3",
+    "three": "catalog:",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "catalog:",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@types/three": "catalog:",
+    "@vitejs/plugin-react": "6.3.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

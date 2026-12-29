@@ -1,7 +1,7 @@
-import { test, expect } from "@playwright/test";
-import type { Model } from "../src/avatar/model";
-import { names } from "../src/avatar/control";
-import { presets } from "../src/avatar/presets";
+import { test, expect, type Page } from "@playwright/test";
+import type { Model } from "@portfolio/avatar/model";
+import { names } from "@portfolio/avatar/control";
+import { presets } from "@portfolio/avatar/presets";
 declare global {
   interface Window {
     rig: Model;
@@ -15,9 +15,11 @@ test.use({
       ? { mode: "on", size: { width: 1360, height: 850 } }
       : "off",
 });
-test("final mouth and jaw review", async ({ page }) => {
-  test.skip(!final, "set AVATAR_FINAL to the local E model");
-  test.setTimeout(150000);
+test.skip(!final, "set AVATAR_FINAL to the local E model");
+
+// Loads the model and returns the controls. Every test below starts here, so
+// they do not depend on each other and can run in parallel.
+async function open(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
@@ -60,7 +62,7 @@ test("final mouth and jaw review", async ({ page }) => {
       }, v);
   const snap = async (name: string, delay = 500) => {
     await page.waitForTimeout(delay);
-    await page.screenshot({ path: ".local/final/" + name + ".png" });
+    await page.screenshot({ path: "../../.local/final/" + name + ".png" });
   };
   const check = async (name: string, value: number) =>
     await page.waitForFunction(
@@ -78,8 +80,21 @@ test("final mouth and jaw review", async ({ page }) => {
     await page.getByTitle("リセット").click();
     await click("自動まばたき");
   };
+  // Every test ends by checking that nothing failed along the way.
+  const finish = async () => {
+    expect(errors).toEqual([]);
+    expect(
+      await page.evaluate(() =>
+        document.querySelector("canvas")!.getContext("webgl2")!.getError(),
+      ),
+    ).toBe(0);
+  };
   await load(final!, 21);
   await reset();
+  return { click, load, slide, snap, check, reset, finish };
+}
+test("final model: statistics, presets and yawn", async ({ page }) => {
+  const { click, snap, check, finish } = await open(page);
   const stats = await page.evaluate(() => window.rig.stats);
   expect(stats).toMatchObject({
     bytes: 1927076,
@@ -104,6 +119,10 @@ test("final mouth and jaw review", async ({ page }) => {
   await click("あくびを再生");
   await check("jawOpen", 0.7);
   await check("jawOpen", 0);
+  await finish();
+});
+test("final model: every slider and linked corners", async ({ page }) => {
+  const { click, slide, snap, check, finish } = await open(page);
   await page.locator("summary").nth(2).click();
   const labels = [
     "閉眼",
@@ -145,7 +164,10 @@ test("final mouth and jaw review", async ({ page }) => {
     await slide("左右", angle);
     await snap("frown" + angle, 800);
   }
-  await click("表情");
+  await finish();
+});
+test("final model: angles, following and small screen", async ({ page }) => {
+  const { click, slide, snap, check, reset, finish } = await open(page);
   await click("通常");
   await page.locator("summary").nth(2).click();
   await slide("口の開閉", 1);
@@ -182,37 +204,31 @@ test("final mouth and jaw review", async ({ page }) => {
   await check("jawOpen", 1);
   await snap("mobile-jaw");
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(390);
-  await page.setViewportSize({ width: 1360, height: 850 });
-  if (legacy) {
-    await page.evaluate(() => {
-      const skin = window.rig.parts[0];
-      const mat = window.rig.materials.find((m) => m.name === "skin")!;
-      for (const [key, obj] of Object.entries({
-        geometry: skin.geometry,
-        material: mat,
-        texture: mat.map!,
-      }))
-        obj.addEventListener(
-          "dispose",
-          () => (document.body.dataset[key] = "released"),
-        );
-    });
-    await load(legacy, 14);
-    await expect(page.getByText("非対応 · 14モーフ版")).toBeVisible();
-    await click("大笑い");
-    await check("browRaiseLeft", 0.35);
-    for (const k of ["geometry", "material", "texture"])
-      await expect(page.locator("body")).toHaveAttribute(
-        "data-" + k,
-        "released",
+  await finish();
+});
+test("final model: swap with the legacy model", async ({ page }) => {
+  test.skip(!legacy, "set AVATAR_GLB to the local legacy model");
+  const { click, load, check, finish } = await open(page);
+  await page.evaluate(() => {
+    const skin = window.rig.parts[0];
+    const mat = window.rig.materials.find((m) => m.name === "skin")!;
+    for (const [key, obj] of Object.entries({
+      geometry: skin.geometry,
+      material: mat,
+      texture: mat.map!,
+    }))
+      obj.addEventListener(
+        "dispose",
+        () => (document.body.dataset[key] = "released"),
       );
-    await load(final!, 21);
-    await check("jawOpen", 0);
-  }
-  expect(errors).toEqual([]);
-  expect(
-    await page.evaluate(() =>
-      document.querySelector("canvas")!.getContext("webgl2")!.getError(),
-    ),
-  ).toBe(0);
+  });
+  await load(legacy!, 14);
+  await expect(page.getByText("非対応 · 14モーフ版")).toBeVisible();
+  await click("大笑い");
+  await check("browRaiseLeft", 0.35);
+  for (const k of ["geometry", "material", "texture"])
+    await expect(page.locator("body")).toHaveAttribute("data-" + k, "released");
+  await load(final!, 21);
+  await check("jawOpen", 0);
+  await finish();
 });

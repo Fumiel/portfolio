@@ -18,6 +18,17 @@ The character is an inhabitant of the site, not merely a mascot or an interface.
 - Explore LLM-driven decision-making as a future extension, with controlled actions and separation from factual portfolio content.
 - Keep portfolio information accessible independently of the interactive experience.
 
+## リポジトリの構成
+
+|場所|内容|
+|---|---|
+|`apps/site`|サイト本体（開発中、文言はすべて仮）|
+|`apps/studio`|Avatar Studio。頭部モデルのローカル検証ページ|
+|`packages/avatar`|両方で使う頭部の読込・制約・表情・描画|
+|`packages/behavior`、`packages/content`|今後の実装先（説明のみ）|
+
+依存関係、以前のパスとの対応、検証記録は [ワークスペースの構成](docs/workspace.md) にあります。
+
 ## Avatar Studio を開く（Windows）
 
 Issue #1 の頭部モデル専用のローカル検証ページです。セットアップ済みの PC では、エクスプローラーでこのフォルダの **studio.cmd をダブルクリック**します。PowerShell でも起動できます。
@@ -47,6 +58,8 @@ pnpm.cmd install --frozen-lockfile
 pnpm.cmd dev
 ```
 
+`pnpm.cmd dev` は Studio を開きます。サイトは `pnpm.cmd dev:site` で起動し、[http://127.0.0.1:4321/](http://127.0.0.1:4321/) で確認します。
+
 ## 開発・テスト
 
 セットアップ済みの PC でコマンドを個別に使う場合は、次の先頭行で現在の PowerShell だけにローカルツールを追加します。
@@ -54,21 +67,24 @@ pnpm.cmd dev
 ```powershell
 $env:Path = "$PWD\.local\node-v24.24.0-win-x64;$PWD\.local\node_modules\.bin;$env:Path"
 pnpm.cmd lint
+pnpm.cmd typecheck
 pnpm.cmd test
 pnpm.cmd build
 pnpm.cmd exec playwright install chromium --only-shell
 pnpm.cmd e2e
 ```
 
+`build` と `e2e` は Studio とサイトの両方が対象です。片方だけなら `build:studio`・`build:site`・`e2e:studio`・`e2e:site` を使います。
+
 通常の E2E はメモリ上で生成した最小 GLB を使います。採用モデルがある場合のみ、次の追加検証ができます。
 
 ```powershell
 $env:AVATAR_FINAL = "$HOME\portfolio-assets\analysis\head-mouth02\B_mouth_jaw.glb"
 $env:AVATAR_GLB = "$HOME\portfolio-assets\analysis\head-brows02\B_brows_wide.glb"
-pnpm.cmd e2e
+pnpm.cmd e2e:studio --fully-parallel --workers=4
 Remove-Item Env:AVATAR_GLB, Env:AVATAR_FINAL
 ```
 
-新旧を両方指定するとモデル交換と解放も確認します。画像は `.local/final/` と `.local/legacy-review/`、実行前に `$env:AVATAR_VIDEO = "1"` を設定すると録画も `test-results/` に生成されます。後者は次のテストで消えるため必要なら非公開の場所に保存してください。どちらも共有・コミットしないでください。
+テストは互いに独立していて、上の例では4件ずつ並列に実行します。失敗が続く場合は `--workers=1` にしてください。新旧を両方指定するとモデル交換と解放も確認します。画像は `.local/final/` と `.local/legacy-review/`、実行前に `$env:AVATAR_VIDEO = "1"` を設定すると録画も `apps/studio/test-results/` に生成されます。後者は次のテストで消えるため必要なら非公開の場所に保存してください。どちらも共有・コミットしないでください。
 
 [最終 E 案の仕様、実 GPU 計測と本人レビュー手順](docs/avatar-final.md) · [構成・制御仕様・検証結果・本番移植手順](docs/avatar-studio.md)
