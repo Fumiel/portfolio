@@ -14,7 +14,14 @@ const everywhere = [
   home.replaceAll("\\", "/"),
   home.replaceAll("\\", "\\\\"),
 ];
-const siteOnly = ["Avatar Studio", "studio:loaded", "--mint", "/dev/avatar"];
+const siteOnly = [
+  "Avatar Studio",
+  "studio:loaded",
+  "--mint",
+  "/dev/avatar",
+  "portfolio-dev-model",
+  "portfolio-placeholder",
+];
 
 const problems = [];
 for (const app of ["studio", "site"]) {

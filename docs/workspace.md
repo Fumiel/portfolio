@@ -50,7 +50,7 @@ config/            両方の開発サーバーで使う配信除外と重複防�
 
 ## 開発専用の接続確認ページ
 
-`pnpm dev:site` の起動中だけ <http://127.0.0.1:4321/dev/avatar> を開ける。共通の読込・Avatar・Lighting・表情を、形のない合成 GLB（`@portfolio/avatar/testing/synthetic-glb`）で動かし、口の開きの数値を表示する。頭部は見えない。目視できる代替形状とモデルの受け渡しは #8 で扱う。
+`pnpm dev:site` の起動中だけ <http://127.0.0.1:4321/dev/avatar> を開ける。共通の読込・Avatar・Lighting・表情を、灰色の代替形状かローカルの実モデルで動かす。使い方と読込の構成は[頭部モデルの読込](model-loading.md)を参照（#8 で更新）。
 
 ## 検証記録（2026-12-30、Windows）
 
