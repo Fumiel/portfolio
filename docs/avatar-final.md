@@ -29,10 +29,10 @@ Issue 初期目標の5,000面・1 MBを超える。旧版の時点で5,684面あ
 
 ## モーフ制御と移植
 
-- src/avatar/control.ts の required は左右の blink、lidUp、lidDown、browRaise、browLower、browInnerUp、browOuterUp の14キー。mouth は任意の7キー。ロード時に辞書から available を検出する。欠けた任意キーは操作欄から除外し、全てなければ非対応と表示する。
+- packages/avatar/src/control.ts の required は左右の blink、lidUp、lidDown、browRaise、browLower、browInnerUp、browOuterUp の14キー。mouth は任意の7キー。ロード時に辞書から available を検出する。欠けた任意キーは操作欄から除外し、全てなければ非対応と表示する。
 - 入力は 0〜1。欠損・非有限値は0。左右別に smile から mouthFrown を引き、正負を対応するキーに振り分ける。相殺後の左右 smile の最大を s とする。mouthWide − mouthPucker の正の側を上限 1 − 0.8s、負の側の絶対値を上限 1 − s とする。jawOpen は独立。例として smileLeft=1 なら横広げは最大0.2、すぼめは0になる。
 - 手動スライダーでは反対のキーをいったん0にする。左右連動は次に動かした口角の値を反対側にも適用する。ストア更新、プリセット、描画前と補間後で共通の constrain を使う。各 Mesh 自身の辞書で名前から同期先を決める。まぶた抑制・眉の制約と眼球の補正は[初版](avatar-studio.md)を継承。
-- Issue #2 では src/avatar の Avatar、expression、constrain と Settings を再利用できる。表情の入力には全キーの目標値を渡す。部分更新なら先に現在の morphs に重ねる。旧モデルでは available を必ず渡す。角度・瞬きは描画ループで扱い、検証用パネル・計測・手動の再生タイマーは移植不要。人格・行動選択・発話同期は今回の対象外。
+- Issue #2 では packages/avatar の Avatar、expression、constrain と Settings を再利用できる。表情の入力には全キーの目標値を渡す。部分更新なら先に現在の morphs に重ねる。旧モデルでは available を必ず渡す。角度・瞬きは描画ループで扱い、検証用パネル・計測・手動の再生タイマーは移植不要。人格・行動選択・発話同期は今回の対象外。
 
 ### 表情一覧
 
@@ -56,7 +56,7 @@ Issue 初期目標の5,000面・1 MBを超える。旧版の時点で5,684面あ
 
 ## 実 GPU の性能記録
 
-Windows、Microsoft Edge 159.0.4402.72、通常表示の一時プロファイル、1360×850、DPR 1、Vite 開発版、録画なし。WebGL の表示は ANGLE NVIDIA GeForce RTX 5060 Ti / Direct3D 11。前回の SwiftShader 測定とは条件が異なる。再測定は README の PATH 設定後、サーバーを起動した状態で別の PowerShell から `node scripts/measure-avatar.cjs` を実行する。計測ウィンドウは最小化しない。
+Windows、Microsoft Edge 159.0.4402.72、通常表示の一時プロファイル、1360×850、DPR 1、Vite 開発版、録画なし。WebGL の表示は ANGLE NVIDIA GeForce RTX 5060 Ti / Direct3D 11。前回の SwiftShader 測定とは条件が異なる。再測定は README の PATH 設定後、サーバーを起動した状態で別の PowerShell から `pnpm.cmd --filter @portfolio/studio measure` を実行する。計測ウィンドウは最小化しない。
 
 |測定|結果|
 |---|---|
@@ -87,7 +87,7 @@ Vitest 11件、ESLint、strict 型検査、Vite ビルド成功。JS は約1.30 
 ## 端末別の追加確認（未実施）
 
 - MacBook はリポジトリの同じブランチで Node.js 24 と pnpm 12.30.1 を用意し、`pnpm install --frozen-lockfile`、`pnpm dev` の順で実行。Safari と Chrome で http://127.0.0.1:5173/ を開き、端末内の GLB を選ぶ。
-- Android は USB デバッグを信頼できる PC との間で有効にし、Android Platform Tools の `adb reverse tcp:5173 tcp:5173` で接続。スマートフォン側の Chrome で同じ URL を開く。終了後は `adb reverse --remove tcp:5173` を実行し USB デバッグを戻す。iPhone はビルドした dist を端末内のローカル HTTP サーバーで配信し Safari で開く。どの場合も GLB は配信フォルダに置かず、本人が管理する端末間でのみ移す。
+- Android は USB デバッグを信頼できる PC との間で有効にし、Android Platform Tools の `adb reverse tcp:5173 tcp:5173` で接続。スマートフォン側の Chrome で同じ URL を開く。終了後は `adb reverse --remove tcp:5173` を実行し USB デバッグを戻す。iPhone はビルドした apps/studio/dist を端末内のローカル HTTP サーバーで配信し Safari で開く。どの場合も GLB は配信フォルダに置かず、本人が管理する端末間でのみ移す。
 - 縦横両方で口の開閉、あくび、ウインク、再選択を行い、端末・OS・ブラウザ・FPS・First frame・発熱と操作性を記録する。モバイル画面のエミュレーションと区別する。
 
 ## 出所、公開判断、Issue #1 の完了条件
