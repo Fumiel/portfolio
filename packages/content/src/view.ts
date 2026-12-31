@@ -44,7 +44,9 @@ function show<T>(field: Field<T>): Shown<T> {
     : { state: field.state };
 }
 
-const isPublic = (item: { audience: string }) => item.audience === "public";
+/** Checks use this too, so that they judge what is really published. */
+export const isPublic = (item: { audience: string }) =>
+  item.audience === "public";
 
 export const workPath = (work: Pick<Work, "id" | "kind">) =>
   `/${work.kind === "research" ? "research" : "projects"}/${work.id}/`;

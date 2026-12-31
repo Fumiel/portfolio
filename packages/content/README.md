@@ -26,11 +26,11 @@ ID は言語によらず共通で、URL の一部になります（`/research/<i
 |`missing`|未入力。「実績なし」という意味ではない|「未入力」|止まる|
 |`none`|確認した結果、該当なし|「該当なし」|通る|
 
-作品・所属・出典・リンクの `audience: "private"` は、存在も含めて出力から消します。`hidden("PRIVATE-TEST-…")` と `note` は除外を確かめるための架空の値です。`hidden` に実際の値を書くと検査が止まります。
+作品・所属・出典・リンクの `audience: "private"` は、存在も含めて出力から消します。`hidden("PRIVATE-TEST-…")` と `note` は除外を確かめるための架空の値です。`hidden` に実際の値を書いた場合と、`audience: "private"` の項目に `confirmed(値)` を書いた場合は、検査が止まります。
 
 ## 本人とチームの区別
 
-`claims` は1件ごとに主体（`subject`：`self` / `team`）と段階（`stage`：`implemented` 実装、`conducted` 実施、`verified` 検証済み、`planned` 構想）を持ちます。本人の担当がない作品、チームなしの作品にあるチーム成果、出典のない「検証済み」は検査で止まります。
+`claims` は1件ごとに主体（`subject`：`self` / `team`）と段階（`stage`：`implemented` 実装、`conducted` 実施、`verified` 検証済み、`planned` 構想）を持ちます。本人の担当がない作品、チームなしの作品にあるチーム成果、出典のない「検証済み」は検査で止まります。公開する作品は、非公開の値を除いた後に残る内容で判定します。本人の担当がすべて `hidden` の作品や、非公開の出典しかない「検証済み」も止まります。
 
 ## 使い方
 

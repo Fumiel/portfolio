@@ -1,4 +1,5 @@
 import type { Content, Field, Work } from "./schema.ts";
+import { isPublic } from "./view.ts";
 
 /** Fictional private values start with this. Outputs are searched for it. */
 export const privateMarker = "PRIVATE-TEST-";
@@ -7,18 +8,24 @@ export const privateMarker = "PRIVATE-TEST-";
 export const sampleWording =
   /（仮）|架空|見本|example\.(com|org|net)|\/sample\//;
 
-type Found = { path: string; field: Field<unknown> };
+/** `open` is false inside an item that is left out of every output. */
+type Found = { path: string; field: Field<unknown>; open: boolean };
 
 const states = ["confirmed", "sample", "private", "missing", "none"];
 const isField = (value: object): value is Field<unknown> =>
   "state" in value && states.includes(String(value.state));
 
-function fields(value: unknown, path: string): Found[] {
+function fields(value: unknown, path: string, open = true): Found[] {
   if (typeof value !== "object" || value === null) return [];
-  if (isField(value)) return [{ path, field: value }];
+  if (isField(value)) return [{ path, field: value, open }];
+  const inside = open && !("audience" in value && value.audience === "private");
   return Object.entries(value).flatMap(([key, child]) => {
     const id = Array.isArray(value) && (child as { id?: unknown } | null)?.id;
-    return fields(child, `${path}.${typeof id === "string" ? id : key}`);
+    return fields(
+      child,
+      `${path}.${typeof id === "string" ? id : key}`,
+      inside,
+    );
   });
 }
 
@@ -30,6 +37,10 @@ function strings(value: unknown): string[] {
 
 const valueOf = <T>(field: Field<T>) =>
   "value" in field ? field.value : undefined;
+
+/** Tells readers something, or will once it is written. */
+const tells = (field: Field<unknown>) =>
+  field.state !== "private" && field.state !== "none";
 
 const month = /^\d{4}-(0[1-9]|1[0-2])$/;
 const isDay = (day: string) =>
@@ -55,13 +66,23 @@ function workProblems(work: Work): string[] {
     ),
   ];
   const say = (text: string) => problems.push(`${work.id}: ${text}`);
-  if (!work.claims.some((c) => c.subject === "self"))
+  // A public work is judged by what remains of it in the output.
+  const all = !isPublic(work);
+  const sources = new Set(
+    work.evidence
+      .filter((e) => all || (isPublic(e) && (tells(e.title) || tells(e.url))))
+      .map((e) => e.id),
+  );
+  if (!work.claims.some((c) => c.subject === "self" && (all || tells(c.text))))
     say("the person's own contribution is not stated");
   for (const claim of work.claims) {
     if (claim.subject === "team" && work.team.state === "none")
       say(`${claim.id} is a team result, but the work has no team`);
-    if (claim.stage === "verified" && !claim.evidence.length)
-      say(`${claim.id} is verified, but has no evidence`);
+    if (
+      claim.stage === "verified" &&
+      !claim.evidence.some((id) => sources.has(id))
+    )
+      say(`${claim.id} is verified, but has no evidence that can be shown`);
     for (const id of claim.evidence)
       if (!work.evidence.some((e) => e.id === id))
         say(`${claim.id} refers to unknown evidence "${id}"`);
@@ -85,17 +106,17 @@ export function contentProblems({ profile, works }: Content): string[] {
   for (const id of profile.featured)
     if (works.find((w) => w.id === id)?.audience !== "public")
       problems.push(`featured: "${id}" is not a public work`);
-  for (const { path, field } of fields({ profile, works }, "content")) {
+  for (const { path, field, open } of fields({ profile, works }, "content")) {
     const value = valueOf(field);
     const texts = strings(value);
     // This repository is public, so real private values cannot be kept here.
-    if (
-      field.state === "private" &&
-      texts.some((t) => !t.startsWith(privateMarker))
-    )
+    const secret =
+      field.state === "private" || (!open && field.state === "confirmed");
+    if (secret && texts.some((t) => !t.startsWith(privateMarker)))
       problems.push(`${path}: a private value must not be in the repository`);
     if (field.state !== "confirmed" && field.state !== "sample") continue;
-    if (texts.some((t) => !t.trim())) problems.push(`${path}: is empty`);
+    if (!texts.length || texts.some((t) => !t.trim()))
+      problems.push(`${path}: is empty`);
     if (JSON.stringify(value).includes(privateMarker))
       problems.push(`${path}: a private value is marked as ${field.state}`);
     if (path.endsWith(".checked") && !isDay(String(value)))
@@ -125,10 +146,9 @@ export function contentProblems({ profile, works }: Content): string[] {
 
 /** What is left to do before this data may be published. */
 export function releaseProblems({ profile, works }: Content): string[] {
-  const visible = (item: { audience: string }) => item.audience === "public";
   const published = works
-    .filter(visible)
-    .map((w) => ({ ...w, evidence: w.evidence.filter(visible) }));
+    .filter(isPublic)
+    .map((w) => ({ ...w, evidence: w.evidence.filter(isPublic) }));
   const problems = published
     .filter((w) => w.id.startsWith("sample-"))
     .map((w) => `${w.id}: is a sample ID`);
@@ -136,8 +156,8 @@ export function releaseProblems({ profile, works }: Content): string[] {
     {
       profile: {
         ...profile,
-        affiliations: profile.affiliations.filter(visible),
-        links: profile.links.filter(visible),
+        affiliations: profile.affiliations.filter(isPublic),
+        links: profile.links.filter(isPublic),
       },
       works: published,
     },

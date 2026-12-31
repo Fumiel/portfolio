@@ -162,6 +162,23 @@ describe("checks", () => {
       (d) => void (d.claims.find((c) => c.stage === "verified")!.evidence = []),
     ],
     [
+      "result supported only by private evidence",
+      "release is verified, but has no evidence",
+      (d) => void (d.evidence[1].audience = "private"),
+    ],
+    [
+      "result supported only by evidence that says nothing",
+      "release is verified, but has no evidence",
+      (d) => void Object.assign(d.evidence[1], { title: hidden(), url: none }),
+    ],
+    [
+      "own contribution that is only private",
+      "own contribution",
+      (d) => {
+        for (const c of d.claims) if (c.subject === "self") c.text = hidden();
+      },
+    ],
+    [
       "unknown evidence",
       "unknown evidence",
       (d) => void d.claims[0].evidence.push("nowhere"),
@@ -193,12 +210,59 @@ describe("checks", () => {
       (d) => void (d.role = hidden({ ja: "本当の値" })),
     ],
     [
+      "real value in a private item",
+      "customer.title: a private value must not be in the repository",
+      (d) => void (d.evidence[2].title = confirmed({ ja: "本当の値" })),
+    ],
+    [
+      "real value in a private work",
+      "sample-hidden.role: a private value must not be in the repository",
+      (_, c) =>
+        void (work(c, "sample-hidden").role = confirmed({ ja: "本当の値" })),
+    ],
+    ["empty list", "is empty", (d) => void (d.technologies = sample([]))],
+    [
       "private value made public",
       "private value is marked",
       (d) => void (d.role = sample({ ja: privateMarker + "role" })),
     ],
   ])("%s", (_, message, change) => {
     expect(broken(change)).toContain(message);
+  });
+});
+
+describe("allowed", () => {
+  test.each<[string, (docs: Work, content: Content) => void]>([
+    [
+      "private evidence next to public evidence",
+      (d) =>
+        void d.claims
+          .find((c) => c.id === "release")!
+          .evidence.push("customer"),
+    ],
+    [
+      "a named source without a public link",
+      (d) => void (d.evidence[1].url = hidden()),
+    ],
+    [
+      "an own contribution that is still to be written",
+      (d) => {
+        for (const c of d.claims) if (c.subject === "self") c.text = missing;
+      },
+    ],
+    [
+      "private evidence in a private work",
+      (_, c) => {
+        const secret = work(c, "sample-hidden");
+        secret.evidence = [structuredClone(c.works[1].evidence[2])];
+        Object.assign(secret.claims[0], {
+          stage: "verified",
+          evidence: ["customer"],
+        });
+      },
+    ],
+  ])("%s", (_, change) => {
+    expect(broken(change)).toBe("");
   });
 });
 
