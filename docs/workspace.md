@@ -9,7 +9,7 @@ apps/studio        表情・照明・動作のローカル検証（Vite、ポー
 apps/site          サイト本体（Astro + React、ポート 4321）
 packages/avatar    モデル読込・制約・表情・Avatar・Lighting・設定
 packages/behavior  Issue #2 の実装先（README のみ）
-packages/content   共通原稿の管理先（README のみ）
+packages/content   人物・作品の共通データと公開前検査（#11）
 config/            両方の開発サーバーで使う配信除外と重複防止の設定
 ```
 
@@ -37,6 +37,7 @@ config/            両方の開発サーバーで使う配信除外と重複防�
 |`pnpm dev:site`|サイトを起動|
 |`pnpm build:studio`、`pnpm build:site`|個別に型検査とビルド|
 |`pnpm build`|両方をビルドし、出力物を検査（`check:dist`）|
+|`pnpm check:release`、`pnpm build:release`|仮データと未入力が残っていれば止まる公開用の検査とビルド（[詳細](../packages/content/README.md#検査)）|
 |`pnpm lint`、`pnpm typecheck`、`pnpm test`|全体の静的検査とユニットテスト|
 |`pnpm e2e:studio`、`pnpm e2e:site`、`pnpm e2e`|ブラウザテスト|
 

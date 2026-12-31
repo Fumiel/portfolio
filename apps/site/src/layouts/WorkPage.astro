@@ -1,0 +1,81 @@
+---
+import { claimsBy, stateLabels, type PublicWork } from "@portfolio/content";
+import Claims from "../components/Claims.astro";
+import Facts from "../components/Facts.astro";
+import Value from "../components/Value.astro";
+import { bare } from "../text";
+import Page from "./Page.astro";
+
+interface Props {
+  work: PublicWork;
+}
+const { work } = Astro.props;
+const { evidence } = work;
+const reasoning = [
+  ["背景と課題", work.background],
+  ["判断と理由", work.decisions],
+  ["失敗と修正", work.failures],
+  ["評価の方法", work.evaluation],
+  ["限界と分かっていないこと", work.limits],
+  ["今後の課題", work.next],
+] as const;
+---
+
+<Page title={bare(work.title, work.id)} description={bare(work.summary)}>
+  <p>{work.kind === "research" ? "研究" : "開発"}</p>
+  <h1><Value field={work.title} /></h1>
+  <p><Value field={work.summary} /></p>
+  <section>
+    <h2>担当と技術</h2>
+    <Facts work={work} />
+    <Claims
+      claims={claimsBy(work, "self")}
+      subject="self"
+      level={3}
+      sources={evidence}
+    />
+    <Claims
+      claims={claimsBy(work, "team")}
+      subject="team"
+      level={3}
+      sources={evidence}
+      empty={work.team.state === "none" ? "該当なし（個人で実施）" : undefined}
+    />
+  </section>
+  {
+    reasoning.map(([heading, field]) => (
+      <section>
+        <h2>{heading}</h2>
+        <p>
+          <Value field={field} />
+        </p>
+      </section>
+    ))
+  }
+  <section>
+    <h2>出典</h2>
+    {evidence.length === 0 && <p>公開できる出典の記載はありません。</p>}
+    <ol>
+      {
+        evidence.map(({ id, title, url, language }) => (
+          <li id={`source-${id}`}>
+            {"value" in url ? (
+              <a href={url.value} hreflang={language}>
+                <Value field={title} />
+              </a>
+            ) : (
+              <>
+                <Value field={title} />（リンク：{stateLabels[url.state].ja}）
+              </>
+            )}
+            {language === "en" && "（英語）"}
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+  <ul class="links">
+    <li><a href="/profile#works">実績の一覧</a></li>
+    <li><a href="/profile#contact">連絡先・資料</a></li>
+  </ul>
+</Page>

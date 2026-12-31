@@ -25,7 +25,8 @@ The character is an inhabitant of the site, not merely a mascot or an interface.
 |`apps/site`|サイト本体（開発中、文言はすべて仮）|
 |`apps/studio`|Avatar Studio。頭部モデルのローカル検証ページ|
 |`packages/avatar`|両方で使う頭部の読込・制約・表情・描画|
-|`packages/behavior`、`packages/content`|今後の実装先（説明のみ）|
+|`packages/content`|人物・作品の共通データ。[編集方法と公開前検査](packages/content/README.md)（現在はすべて架空）|
+|`packages/behavior`|今後の実装先（説明のみ）|
 
 依存関係、以前のパスとの対応、検証記録は [ワークスペースの構成](docs/workspace.md) にあります。
 

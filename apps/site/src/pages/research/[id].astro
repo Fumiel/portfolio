@@ -1,0 +1,12 @@
+---
+import { content } from "@portfolio/content";
+import WorkPage from "../../layouts/WorkPage.astro";
+
+export const getStaticPaths = () =>
+  content.works
+    .filter((work) => work.kind === "research")
+    .map((work) => ({ params: { id: work.id }, props: { work } }));
+const { work } = Astro.props;
+---
+
+<WorkPage work={work} />

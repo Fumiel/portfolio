@@ -1,0 +1,12 @@
+---
+// Text from the content package, or the reason why there is none.
+import { stateLabels, type Shown, type Text } from "@portfolio/content";
+
+interface Props {
+  field: Shown<Text>;
+}
+const { field } = Astro.props;
+const text = "value" in field ? field.value : stateLabels[field.state];
+---
+
+<span data-state={field.state}>{text.ja}</span>

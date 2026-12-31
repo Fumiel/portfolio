@@ -1,0 +1,39 @@
+---
+import type { PublicWork } from "@portfolio/content";
+import {
+  listText,
+  periodText,
+  plainText,
+  statusText,
+  teamText,
+} from "../text";
+import Value from "./Value.astro";
+
+interface Props {
+  work: PublicWork;
+}
+const { work } = Astro.props;
+const solo = work.team.state === "none";
+const facts = [
+  ["状態", statusText(work.status)],
+  ["期間", periodText(work.period)],
+  ["チーム", teamText(work.team)],
+  ["本人の役割", work.role],
+  ["使用技術", listText(work.technologies)],
+  ["最終確認日", plainText(work.checked)],
+] as const;
+---
+
+<dl>
+  {
+    facts.map(([name, field]) => (
+      <div>
+        <dt>{name}</dt>
+        <dd>
+          <Value field={field} />
+          {solo && name === "チーム" && "（個人で実施）"}
+        </dd>
+      </div>
+    ))
+  }
+</dl>

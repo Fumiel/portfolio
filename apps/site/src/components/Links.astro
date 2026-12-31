@@ -1,0 +1,22 @@
+---
+import { stateLabels, type PublicProfile } from "@portfolio/content";
+
+interface Props {
+  links: PublicProfile["links"];
+}
+const { links } = Astro.props;
+---
+
+<ul class="links">
+  {
+    links.map(({ label, url }) => (
+      <li>
+        {"value" in url ? (
+          <a href={url.value} data-state={url.state}>{label.ja}</a>
+        ) : (
+          <span>{label.ja}：{stateLabels[url.state].ja}</span>
+        )}
+      </li>
+    ))
+  }
+</ul>

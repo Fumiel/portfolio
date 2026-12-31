@@ -21,7 +21,7 @@ test("built page is plain HTML without 3D or Studio code", async ({ page }) => {
   const requests: string[] = [];
   page.on("request", (r) => requests.push(r.url()));
   await page.goto(built + "/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Portfolio");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("見本 太郎");
   await expect(page.locator("script[src]")).toHaveCount(0);
   await expect(page.locator("canvas")).toHaveCount(0);
   await expect(

@@ -1,0 +1,46 @@
+---
+import "../style.css";
+import { content } from "@portfolio/content";
+import { bare } from "../text";
+
+interface Props {
+  title?: string;
+  description: string;
+  current?: "experience" | "profile";
+}
+const { title, description, current } = Astro.props;
+const name = bare(content.profile.name, "Portfolio");
+const hasSample = JSON.stringify(content).includes('"state":"sample"');
+const page = (id: Props["current"]) => (current === id ? "page" : undefined);
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="data:," />
+    <title>{title ? `${title}｜${name}` : name}</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">本文へ移動</a>
+    <header>
+      <nav aria-label="サイト内">
+        <a href="/" aria-current={page("experience")}>Experience</a>
+        <a href="/profile" aria-current={page("profile")}>プロフィール・実績 ↗</a>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      {
+        hasSample && (
+          <p class="notice">
+            <strong>仮データ</strong>：点線の付いた内容は表示確認用の架空のものです。実在の人物・団体・実績ではありません。
+          </p>
+        )
+      }
+      <slot />
+    </main>
+  </body>
+</html>
