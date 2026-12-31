@@ -8,7 +8,11 @@
     "./control": "./src/control.ts",
     "./model": "./src/model.ts",
     "./presets": "./src/presets.ts",
+    "./session": "./src/session.ts",
     "./settings": "./src/settings.ts",
+    "./source": "./src/source.ts",
+    "./useModel": "./src/useModel.ts",
+    "./testing/placeholder-glb": "./testing/placeholder-glb.ts",
     "./testing/synthetic-glb": "./testing/synthetic-glb.ts"
   },
   "scripts": {

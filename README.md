@@ -58,7 +58,7 @@ pnpm.cmd install --frozen-lockfile
 pnpm.cmd dev
 ```
 
-`pnpm.cmd dev` は Studio を開きます。サイトは `pnpm.cmd dev:site` で起動し、[http://127.0.0.1:4321/](http://127.0.0.1:4321/) で確認します。
+`pnpm.cmd dev` は Studio を開きます。サイトは `pnpm.cmd dev:site` で起動し、[http://127.0.0.1:4321/](http://127.0.0.1:4321/) で確認します。頭部は開発専用の [/dev/avatar](http://127.0.0.1:4321/dev/avatar) で動かせます。実モデルがなくても灰色の代替形状が表示されます（[実モデルの使い方](docs/model-loading.md)）。
 
 ## 開発・テスト
 
@@ -76,7 +76,7 @@ pnpm.cmd e2e
 
 `build` と `e2e` は Studio とサイトの両方が対象です。片方だけなら `build:studio`・`build:site`・`e2e:studio`・`e2e:site` を使います。
 
-通常の E2E はメモリ上で生成した最小 GLB を使います。採用モデルがある場合のみ、次の追加検証ができます。
+通常の E2E はメモリ上で生成した最小 GLB と代替形状を使います。採用モデルがある場合のみ、次の追加検証ができます。
 
 ```powershell
 $env:AVATAR_FINAL = "$HOME\portfolio-assets\analysis\head-mouth02\B_mouth_jaw.glb"
@@ -87,4 +87,4 @@ Remove-Item Env:AVATAR_GLB, Env:AVATAR_FINAL
 
 テストは互いに独立していて、上の例では4件ずつ並列に実行します。失敗が続く場合は `--workers=1` にしてください。新旧を両方指定するとモデル交換と解放も確認します。画像は `.local/final/` と `.local/legacy-review/`、実行前に `$env:AVATAR_VIDEO = "1"` を設定すると録画も `apps/studio/test-results/` に生成されます。後者は次のテストで消えるため必要なら非公開の場所に保存してください。どちらも共有・コミットしないでください。
 
-[最終 E 案の仕様、実 GPU 計測と本人レビュー手順](docs/avatar-final.md) · [構成・制御仕様・検証結果・本番移植手順](docs/avatar-studio.md)
+[頭部モデルの読込と代替形状](docs/model-loading.md) · [最終 E 案の仕様、実 GPU 計測と本人レビュー手順](docs/avatar-final.md) · [構成・制御仕様・検証結果・本番移植手順](docs/avatar-studio.md)

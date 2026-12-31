@@ -9,15 +9,16 @@ import { AvatarCheck } from "./AvatarCheck";
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="data:," />
-    <title>共通頭部制御の接続確認（開発専用）</title>
+    <title>頭部モデルの確認（開発専用）</title>
   </head>
   <body>
     <main>
-      <h1>共通頭部制御の接続確認</h1>
+      <h1>頭部モデルの確認</h1>
       <p>
-        開発サーバーでだけ開けるページです。形のない合成データを使うため、頭部は表示されません。
+        開発サーバーでだけ開けるページです。灰色の頭部は代替形状で、実モデルではありません。選んだ実モデルはこのブラウザの中にだけ保存し、次に開いたときに使います。
       </p>
       <AvatarCheck client:only="react" />
+      <p>この文章と<a href="/">トップへのリンク</a>は、頭部の状態に関係なく使えます。</p>
     </main>
   </body>
 </html>

@@ -48,7 +48,7 @@ Metallic は全て0。肌と髪は埋め込み JPEG 1枚（2048×2048）を共�
 
 ## 本番への移植
 
-サイトからは `@portfolio/avatar/Avatar`・`Lighting`・`model` などを読み込み、Canvas 内に Avatar と Lighting を置く。最小の利用例は `apps/site/dev/AvatarCheck.tsx`。モデルと安定した getSettings 関数、正規化した pointer を渡す。既定値は settings.ts、表情は presets.ts の expression を使用。カメラ配置と破棄の責任は Preview の Scene を参照。モデル交換時は Avatar の key も更新する。検証パネル、計測、開発時の ?inspect、Zustand ストアは `apps/studio` に残し、サイトには持ち込まない。配信用アセットの権利と公開範囲は別途確認する。
+サイトからは `@portfolio/avatar/Avatar`・`Lighting`・`model` などを読み込み、Canvas 内に Avatar と Lighting を置く。サイトの表示部品は `apps/site/src/head/HeadStage.tsx`、読込と解放は[頭部モデルの読込](model-loading.md)を参照。モデルと安定した getSettings 関数、正規化した pointer を渡す。既定値は settings.ts、表情は presets.ts の expression を使用。Studio のカメラ配置と破棄は Preview の Scene にある。モデル交換時は Avatar の key も更新する。検証パネル、計測、開発時の ?inspect、Zustand ストアは `apps/studio` に残し、サイトには持ち込まない。配信用アセットの権利と公開範囲は別途確認する。
 
 現行版では指定の階層と14キーを必須とし、口・顎の7キーは名前で個別に検出する。
 
